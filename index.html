@@ -1,0 +1,123 @@
+<!DOCTYPE html><html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <title>我尚未想通的。</title>
+  <style>
+    body {
+      font-family: serif;
+      background: #fafafa;
+      color: #222;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 60px 20px;
+    }
+    h1 {
+      text-align: center;
+      font-weight: normal;
+      margin-bottom: 40px;
+    }
+    .controls {
+      text-align: right;
+      margin-bottom: 20px;
+    }
+    button {
+      font-family: inherit;
+      background: none;
+      border: 1px solid #ccc;
+      padding: 6px 12px;
+      cursor: pointer;
+    }
+    .question {
+      border-top: 1px solid #ddd;
+      padding: 16px 0;
+    }
+    .meta {
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 6px;
+    }
+    .answered {
+      opacity: 0.6;
+    }
+    .answer {
+      margin-top: 8px;
+      font-size: 14px;
+      color: #333;
+    }
+    .actions {
+      margin-top: 8px;
+      font-size: 12px;
+    }
+    .actions button {
+      margin-right: 8px;
+    }
+  </style>
+</head>
+<body><h1>我尚未想通的。</h1><div class="controls">
+  <button onclick="addQuestion()">＋ 添加疑问</button>
+</div><div id="list"></div><script>
+let questions = JSON.parse(localStorage.getItem('questions') || '[]');
+
+function save() {
+  localStorage.setItem('questions', JSON.stringify(questions));
+}
+
+function render() {
+  const list = document.getElementById('list');
+  list.innerHTML = '';
+
+  questions.forEach((q, i) => {
+    const div = document.createElement('div');
+    div.className = 'question' + (q.done ? ' answered' : '');
+
+    div.innerHTML = `
+      <div class="meta">${q.time} ${q.done ? '｜已思考' : ''}</div>
+      <div>${q.text}</div>
+      ${q.answer ? `<div class="answer">答：${q.answer}</div>` : ''}
+      <div class="actions">
+        <button onclick="toggleDone(${i})">${q.done ? '标为未完成' : '标为已思考'}</button>
+        <button onclick="addAnswer(${i})">写回答</button>
+        <button onclick="removeQuestion(${i})">删除</button>
+      </div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function addQuestion() {
+  const text = prompt('你在想什么？');
+  if (!text) return;
+  questions.unshift({
+    text,
+    time: new Date().toLocaleString(),
+    done: false,
+    answer: ''
+  });
+  save();
+  render();
+}
+
+function toggleDone(i) {
+  questions[i].done = !questions[i].done;
+  save();
+  render();
+}
+
+function addAnswer(i) {
+  const a = prompt('你的回答（可以留空）', questions[i].answer || '');
+  if (a === null) return;
+  questions[i].answer = a;
+  save();
+  render();
+}
+
+function removeQuestion(i) {
+  if (!confirm('确定删除这一条吗？')) return;
+  questions.splice(i, 1);
+  save();
+  render();
+}
+
+render();
+</script></body>
+</html>
